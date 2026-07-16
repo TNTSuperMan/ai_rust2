@@ -1,4 +1,7 @@
-use crate::tensor::{TensorNum, d2::Tensor2D};
+use crate::{
+    softmax::softmax,
+    tensor::{TensorNum, d2::Tensor2D},
+};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tensor1D<const COLS: usize>(pub [TensorNum; COLS]);
@@ -39,23 +42,7 @@ impl<const COLS: usize> Tensor1D<COLS> {
         sums
     }
     pub fn softmax(&self) -> Tensor1D<COLS> {
-        let max = self.0.iter().cloned().fold(TensorNum::MAX, TensorNum::max);
-        let exps: [TensorNum; COLS] = (0..COLS)
-            .map(|i| (self.0[i] - max).exp())
-            .collect::<Vec<TensorNum>>()
-            .try_into()
-            .unwrap();
-
-        let sum: TensorNum = exps.iter().sum();
-
-        Tensor1D(
-            exps.iter()
-                .enumerate()
-                .map(|(i, x)| x / sum)
-                .collect::<Vec<TensorNum>>()
-                .try_into()
-                .unwrap(),
-        )
+        Tensor1D(softmax(&self.0).try_into().unwrap())
     }
 }
 

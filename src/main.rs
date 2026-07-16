@@ -1,3 +1,4 @@
+mod softmax;
 mod tensor;
 mod transformer;
 
