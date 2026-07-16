@@ -1,4 +1,4 @@
 type TensorNum = f32;
 
-mod d1;
-mod d2;
+pub mod d1;
+pub mod d2;
