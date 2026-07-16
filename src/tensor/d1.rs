@@ -38,6 +38,25 @@ impl<const COLS: usize> Tensor1D<COLS> {
 
         sums
     }
+    pub fn softmax(&self) -> Tensor1D<COLS> {
+        let max = self.0.iter().cloned().fold(TensorNum::MAX, TensorNum::max);
+        let exps: [TensorNum; COLS] = (0..COLS)
+            .map(|i| (self.0[i] - max).exp())
+            .collect::<Vec<TensorNum>>()
+            .try_into()
+            .unwrap();
+
+        let sum: TensorNum = exps.iter().sum();
+
+        Tensor1D(
+            exps.iter()
+                .enumerate()
+                .map(|(i, x)| x / sum)
+                .collect::<Vec<TensorNum>>()
+                .try_into()
+                .unwrap(),
+        )
+    }
 }
 
 impl<const COLS: usize> std::ops::Index<usize> for Tensor1D<COLS> {
