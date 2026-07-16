@@ -14,7 +14,7 @@ pub struct Transformer<const EMBS: usize, const HIDDEN: usize, const ATTEN: usiz
 impl<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usize>
     Transformer<EMBS, HIDDEN, ATTEN, FFN>
 {
-    fn embedding(&self, tokens: Vec<usize>) -> Vec<Tensor1D<HIDDEN>> {
+    fn embedding(&self, tokens: &[usize]) -> Vec<Tensor1D<HIDDEN>> {
         tokens
             .iter()
             .map(|tok| {
@@ -24,7 +24,7 @@ impl<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usiz
             })
             .collect()
     }
-    fn attention(&self, embeds: Vec<Tensor1D<HIDDEN>>) -> Vec<Tensor1D<HIDDEN>> {
+    fn attention(&self, embeds: &[Tensor1D<HIDDEN>]) -> Vec<Tensor1D<HIDDEN>> {
         let queries: Vec<Tensor1D<ATTEN>> =
             embeds.iter().map(|emb| emb.matmul(&self.query)).collect();
         let keys: Vec<Tensor1D<ATTEN>> = embeds.iter().map(|emb| emb.matmul(&self.key)).collect();
@@ -33,7 +33,7 @@ impl<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usiz
 
         todo!()
     }
-    fn ffn(&self, embeds: Vec<Tensor1D<HIDDEN>>) -> Vec<Tensor1D<HIDDEN>> {
+    fn ffn(&self, embeds: &[Tensor1D<HIDDEN>]) -> Vec<Tensor1D<HIDDEN>> {
         embeds
             .iter()
             .map(|emb| emb.matmul(&self.ffn_expand).matmul(&self.ffn_compress))
@@ -43,10 +43,10 @@ impl<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usiz
         hidden.matmul(&self.unembed)
     }
 
-    pub fn compute_next_prob(&self, tokens: Vec<usize>) -> Tensor1D<EMBS> {
+    pub fn compute_next_prob(&self, tokens: &[usize]) -> Tensor1D<EMBS> {
         let embs = self.embedding(tokens);
-        let attended = self.attention(embs);
-        let ffn_passed = self.ffn(embs);
+        let attended = self.attention(&embs);
+        let ffn_passed = self.ffn(&attended);
         self.unembedding(ffn_passed.last().unwrap())
     }
 }
