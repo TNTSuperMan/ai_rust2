@@ -57,7 +57,7 @@ impl<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usiz
             .collect()
     }
     fn unembedding(&self, hidden: &Tensor1D<HIDDEN>) -> Tensor1D<EMBS> {
-        hidden.matmul(&self.unembed)
+        hidden.matmul(&self.unembed).softmax()
     }
 
     pub fn compute_next_prob(&self, tokens: &[usize]) -> Tensor1D<EMBS> {
