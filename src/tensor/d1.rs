@@ -1,4 +1,4 @@
-use crate::tensor::TensorNum;
+use crate::tensor::{TensorNum, d2::Tensor2D};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tensor1D<const COLS: usize>(pub [TensorNum; COLS]);
@@ -23,6 +23,20 @@ impl<const COLS: usize> Tensor1D<COLS> {
             .enumerate()
             .map(|(i, x)| x * rhs[i])
             .fold(0.0, |a, b| a + b)
+    }
+    pub fn matmul<const N: usize>(&self, rhs: &Tensor2D<N, COLS>) -> Tensor1D<N> {
+        let mut sums = Tensor1D::zero();
+
+        for n_i in 0..N {
+            sums[n_i] = self
+                .0
+                .iter()
+                .enumerate()
+                .map(|(col_i, x)| x * rhs[col_i][n_i])
+                .fold(0.0, |a, b| a + b);
+        }
+
+        sums
     }
 }
 
