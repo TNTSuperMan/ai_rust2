@@ -1,4 +1,7 @@
-use crate::tensor::{d1::Tensor1D, d2::Tensor2D};
+use crate::{
+    softmax::softmax,
+    tensor::{TensorNum, d1::Tensor1D, d2::Tensor2D},
+};
 
 pub struct Transformer<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usize>
 {
@@ -31,7 +34,21 @@ impl<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usiz
         let values: Vec<Tensor1D<HIDDEN>> =
             embeds.iter().map(|emb| emb.matmul(&self.value)).collect();
 
-        todo!()
+        // TODO: mask
+        let attention_pattern = queries.iter().map(|query| {
+            let pattern_line_raw: Vec<TensorNum> = keys.iter().map(|key| query.dot(key)).collect();
+            softmax(&pattern_line_raw)
+        });
+
+        let mut new_embeds = embeds.to_vec();
+
+        for (q, line) in attention_pattern.enumerate() {
+            for (k, p) in line.iter().enumerate() {
+                new_embeds[q] = &new_embeds[q] + &(&values[k] * *p);
+            }
+        }
+
+        new_embeds
     }
     fn ffn(&self, embeds: &[Tensor1D<HIDDEN>]) -> Vec<Tensor1D<HIDDEN>> {
         embeds

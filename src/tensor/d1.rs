@@ -118,3 +118,17 @@ impl<const COLS: usize> std::ops::Div<&Tensor1D<COLS>> for &Tensor1D<COLS> {
         )
     }
 }
+
+impl<const COLS: usize> std::ops::Mul<TensorNum> for &Tensor1D<COLS> {
+    type Output = Tensor1D<COLS>;
+    fn mul(self, rhs: TensorNum) -> Self::Output {
+        Tensor1D(
+            self.0
+                .iter()
+                .map(|x| x * rhs)
+                .collect::<Vec<TensorNum>>()
+                .try_into()
+                .unwrap(),
+        )
+    }
+}
