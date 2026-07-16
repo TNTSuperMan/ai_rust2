@@ -4,6 +4,9 @@ use crate::tensor::{TensorNum, d1::Tensor1D};
 pub struct Tensor2D<const COLS: usize, const ROWS: usize>(pub [Tensor1D<COLS>; ROWS]);
 
 impl<const COLS: usize, const ROWS: usize> Tensor2D<COLS, ROWS> {
+    pub fn zero() -> Tensor2D<COLS, ROWS> {
+        Tensor2D(core::array::repeat::<Tensor1D<COLS>, ROWS>(Tensor1D::zero()))
+    }
     pub fn relu(&self) -> Tensor2D<COLS, ROWS> {
         Tensor2D(
             self.0

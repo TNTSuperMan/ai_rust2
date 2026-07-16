@@ -4,6 +4,9 @@ use crate::tensor::TensorNum;
 pub struct Tensor1D<const COLS: usize>(pub [TensorNum; COLS]);
 
 impl<const COLS: usize> Tensor1D<COLS> {
+    pub fn zero() -> Tensor1D<COLS> {
+        Tensor1D([0.0; COLS])
+    }
     pub fn relu(&self) -> Tensor1D<COLS> {
         Tensor1D(
             self.0
