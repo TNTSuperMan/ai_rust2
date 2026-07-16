@@ -24,6 +24,22 @@ impl<const COLS: usize, const ROWS: usize> Tensor2D<COLS, ROWS> {
             .map(|(i, x)| x.dot(&rhs[i]))
             .fold(0.0, |a, b| a + b)
     }
+    pub fn matmul<const N: usize>(&self, rhs: &Tensor2D<N, COLS>) -> Tensor2D<N, ROWS> {
+        let mut sums = Tensor2D::zero();
+
+        for (row_i, row) in self.0.iter().enumerate() {
+            for n_i in 0..N {
+                sums[row_i][n_i] = row
+                    .0
+                    .iter()
+                    .enumerate()
+                    .map(|(col_i, x)| x * rhs[col_i][n_i])
+                    .fold(0.0, |a, b| a + b);
+            }
+        }
+
+        sums
+    }
 }
 
 impl<const COLS: usize, const ROWS: usize> std::ops::Index<usize> for Tensor2D<COLS, ROWS> {
