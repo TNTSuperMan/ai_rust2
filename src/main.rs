@@ -32,5 +32,7 @@ fn main() {
     };
 
     let p = transformer.compute_next_prob(&[1, 2, 3, 4]);
-    println!("{p:?}");
+    for (i, prob) in p.0.iter().enumerate() {
+        println!("{i}: {:.2}%", prob * 100.0);
+    }
 }
