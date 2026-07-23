@@ -53,7 +53,11 @@ impl<const EMBS: usize, const HIDDEN: usize, const ATTEN: usize, const FFN: usiz
     fn ffn(&self, embeds: &[Tensor1D<HIDDEN>]) -> Vec<Tensor1D<HIDDEN>> {
         embeds
             .iter()
-            .map(|emb| emb.matmul(&self.ffn_expand).matmul(&self.ffn_compress))
+            .map(|emb| {
+                emb.matmul(&self.ffn_expand)
+                    .relu()
+                    .matmul(&self.ffn_compress)
+            })
             .collect()
     }
     fn unembedding(&self, hidden: &Tensor1D<HIDDEN>) -> Tensor1D<EMBS> {
